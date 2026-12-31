@@ -1,0 +1,6 @@
+{
+  "name": "RC",
+  "description": "RC — Bilingual (English & Bengali) autonomous AI agent ecosystem with futuristic HUD, voice input & TTS, live telemetry, weather, events, reminders, biometric lock, 15 specialized agents, 14-stage Video Automation Studio with on-device MP4 rendering, Google Search-grounded Research Engine, Coding Lab with sandboxed preview, persistent cloud memory, modular HTTPS tool registry, and explicit safety approval controls.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

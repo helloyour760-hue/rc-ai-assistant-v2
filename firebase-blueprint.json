@@ -1,0 +1,438 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Per-user Jarvis settings and language preferences.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID matching the document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name shown in the Jarvis console."
+        },
+        "preferredLanguage": {
+          "type": "string",
+          "enum": ["en", "bn"],
+          "description": "Active UI and assistant language code (English or Bengali)."
+        },
+        "ttsAutoSpeak": {
+          "type": "boolean",
+          "description": "Whether Jarvis automatically reads responses aloud with Android TTS."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on mutation."
+        }
+      },
+      "required": ["userId", "displayName", "preferredLanguage", "ttsAutoSpeak", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "Chat Message",
+      "description": "Conversation turn between the user and Jarvis.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["USER", "ASSISTANT", "SYSTEM"],
+          "description": "Sender role for the chat message."
+        },
+        "content": {
+          "type": "string",
+          "description": "Message body text in English or Bengali."
+        },
+        "language": {
+          "type": "string",
+          "enum": ["en", "bn"],
+          "description": "Language code of the message."
+        },
+        "inputSource": {
+          "type": "string",
+          "enum": ["TEXT", "VOICE", "AGENT"],
+          "description": "Whether the message came from text input, microphone speech, or agent execution."
+        },
+        "linkedPlanId": {
+          "type": "string",
+          "description": "Optional task plan document ID associated with this turn."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on mutation."
+        }
+      },
+      "required": ["role", "content", "language", "inputSource", "createdAt", "updatedAt"]
+    },
+    "PersonalMemory": {
+      "title": "Personal Memory",
+      "description": "Durable user fact, preference, routine, or goal remembered by Jarvis.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Short label summarizing the memory entry."
+        },
+        "content": {
+          "type": "string",
+          "description": "Detailed memory value."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["PREFERENCE", "FACT", "GOAL", "ROUTINE", "CONTACT_NOTE", "PROJECT", "WORKFLOW", "DECISION"],
+          "description": "Memory classification category."
+        },
+        "source": {
+          "type": "string",
+          "enum": ["USER", "AGENT_APPROVED"],
+          "description": "Origin of the memory entry."
+        },
+        "pinned": {
+          "type": "boolean",
+          "description": "Whether the memory is prioritized in agent context."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on mutation."
+        }
+      },
+      "required": ["title", "content", "category", "source", "pinned", "createdAt", "updatedAt"]
+    },
+    "TaskPlan": {
+      "title": "Autonomous Task Plan",
+      "description": "Structured multi-step execution plan created by Jarvis with progress tracking and verification outcomes.",
+      "type": "object",
+      "properties": {
+        "goal": {
+          "type": "string",
+          "description": "Original user goal or instruction."
+        },
+        "summary": {
+          "type": "string",
+          "description": "Concise plan overview."
+        },
+        "language": {
+          "type": "string",
+          "enum": ["en", "bn"],
+          "description": "Language of the plan."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["DRAFT", "IN_PROGRESS", "AWAITING_APPROVAL", "COMPLETED", "PARTIAL_UNAVAILABLE", "FAILED", "CANCELLED"],
+          "description": "Overall lifecycle status of the task plan."
+        },
+        "completedSteps": {
+          "type": "integer",
+          "description": "Count of verified completed steps."
+        },
+        "totalSteps": {
+          "type": "integer",
+          "description": "Total number of steps in the plan."
+        },
+        "steps": {
+          "type": "array",
+          "description": "Bounded ordered list of executable plan step maps."
+        },
+        "outcomeSummary": {
+          "type": "string",
+          "description": "Truthful outcome report generated after execution or verification."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on mutation."
+        }
+      },
+      "required": ["goal", "summary", "language", "status", "completedSteps", "totalSteps", "steps", "outcomeSummary", "createdAt", "updatedAt"]
+    },
+    "ApprovalRequest": {
+      "title": "Action Approval Request",
+      "description": "Explicit user consent gate for sensitive actions such as payments, messaging, file deletion, or account changes.",
+      "type": "object",
+      "properties": {
+        "actionTitle": {
+          "type": "string",
+          "description": "Short title of the gated action."
+        },
+        "actionDescription": {
+          "type": "string",
+          "description": "Exact description of what is being requested."
+        },
+        "toolName": {
+          "type": "string",
+          "description": "Modular tool identifier requested by the agent."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["PAYMENT", "MESSAGING", "FILE_SYSTEM", "ACCOUNT", "MEMORY", "AUTOMATION"],
+          "description": "Safety category of the requested action."
+        },
+        "riskLevel": {
+          "type": "string",
+          "enum": ["MEDIUM", "HIGH", "CRITICAL"],
+          "description": "Risk classification displayed on the approval screen."
+        },
+        "parametersSummary": {
+          "type": "string",
+          "description": "Human-readable summary of target and parameters."
+        },
+        "rationale": {
+          "type": "string",
+          "description": "Why the agent requested this action."
+        },
+        "toolAvailable": {
+          "type": "boolean",
+          "description": "Whether a real tool connector is available in the current app version."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["PENDING", "APPROVED", "DENIED"],
+          "description": "Approval workflow decision state."
+        },
+        "decisionNote": {
+          "type": "string",
+          "description": "Optional note recorded when approving or denying."
+        },
+        "executionResult": {
+          "type": "string",
+          "description": "Honest verification or unavailability report after approval decision."
+        },
+        "linkedPlanId": {
+          "type": "string",
+          "description": "Optional task plan ID linked to this approval."
+        },
+        "linkedStepId": {
+          "type": "string",
+          "description": "Optional step ID within the linked task plan."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on mutation."
+        }
+      },
+      "required": [
+        "actionTitle",
+        "actionDescription",
+        "toolName",
+        "category",
+        "riskLevel",
+        "parametersSummary",
+        "rationale",
+        "toolAvailable",
+        "status",
+        "decisionNote",
+        "executionResult",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CalendarEvent": {
+      "title": "Calendar Event",
+      "description": "User-scheduled event displayed in RC Today's Events panel.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Short title of the event." },
+        "timeLabel": { "type": "string", "description": "Display time label such as 2:00 PM." },
+        "dateKey": { "type": "string", "description": "ISO date string YYYY-MM-DD." },
+        "notes": { "type": "string", "description": "Optional event notes." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "timeLabel", "dateKey", "notes", "createdAt", "updatedAt"]
+    },
+    "ReminderItem": {
+      "title": "Reminder Item",
+      "description": "User-managed reminder displayed in RC Reminders panel.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Reminder title." },
+        "timeLabel": { "type": "string", "description": "Optional display time label." },
+        "completed": { "type": "boolean", "description": "Whether the reminder is checked off." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "timeLabel", "completed", "createdAt", "updatedAt"]
+    },
+    "ExecutionLog": {
+      "title": "Execution Log",
+      "description": "Live multi-agent execution and verification audit entry.",
+      "type": "object",
+      "properties": {
+        "missionId": { "type": "string" },
+        "agentId": { "type": "string" },
+        "agentName": { "type": "string" },
+        "toolName": { "type": "string" },
+        "level": { "type": "string", "enum": ["INFO", "SUCCESS", "RETRY", "WARNING", "ERROR", "APPROVAL"] },
+        "message": { "type": "string" },
+        "verified": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["missionId", "agentId", "agentName", "toolName", "level", "message", "verified", "createdAt", "updatedAt"]
+    },
+    "VideoProject": {
+      "title": "Video Project",
+      "description": "14-stage autonomous Video Automation Studio production record.",
+      "type": "object",
+      "properties": {
+        "topic": { "type": "string" },
+        "format": { "type": "string", "enum": ["YOUTUBE_LONG", "YOUTUBE_SHORTS", "FACEBOOK_REELS", "TIKTOK", "DOCUMENTARY", "STORYTELLING"] },
+        "aspectRatio": { "type": "string", "enum": ["16:9", "9:16", "1:1"] },
+        "durationSeconds": { "type": "integer" },
+        "language": { "type": "string", "enum": ["en", "bn"] },
+        "stageIndex": { "type": "integer" },
+        "status": { "type": "string", "enum": ["DRAFT", "RUNNING", "COMPLETED", "PARTIAL", "FAILED", "CANCELLED"] },
+        "nicheResearch": { "type": "string" },
+        "trendingAngles": { "type": "string" },
+        "competitorNotes": { "type": "string" },
+        "selectedTopicReason": { "type": "string" },
+        "title": { "type": "string" },
+        "thumbnailPrompt": { "type": "string" },
+        "script": { "type": "string" },
+        "scenes": { "type": "array" },
+        "qaReport": { "type": "string" },
+        "localVideoPath": { "type": "string" },
+        "localThumbnailPath": { "type": "string" },
+        "errorNote": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["topic", "format", "aspectRatio", "durationSeconds", "language", "stageIndex", "status", "nicheResearch", "trendingAngles", "competitorNotes", "selectedTopicReason", "title", "thumbnailPrompt", "script", "scenes", "qaReport", "localVideoPath", "localThumbnailPath", "errorNote", "createdAt", "updatedAt"]
+    },
+    "ResearchReport": {
+      "title": "Research Report",
+      "description": "Google Search grounded research report with verified citations.",
+      "type": "object",
+      "properties": {
+        "query": { "type": "string" },
+        "mode": { "type": "string", "enum": ["TOPIC", "FACT_CHECK", "TRENDS", "COMPETITOR", "URL_INSPECT"] },
+        "language": { "type": "string", "enum": ["en", "bn"] },
+        "summary": { "type": "string" },
+        "keyFindings": { "type": "string" },
+        "competitorAnalysis": { "type": "string" },
+        "searchQueries": { "type": "array" },
+        "sources": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["query", "mode", "language", "summary", "keyFindings", "competitorAnalysis", "searchQueries", "sources", "createdAt", "updatedAt"]
+    },
+    "CodeProject": {
+      "title": "Code Project",
+      "description": "Multi-file software workspace created or debugged by RC Coding Agent.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "platform": { "type": "string", "enum": ["ANDROID", "WEB", "SCRIPT"] },
+        "prompt": { "type": "string" },
+        "summary": { "type": "string" },
+        "files": { "type": "array" },
+        "testPlan": { "type": "string" },
+        "debugNotes": { "type": "string" },
+        "status": { "type": "string", "enum": ["READY", "DEBUGGED", "EXPORTED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "platform", "prompt", "summary", "files", "testPlan", "debugNotes", "status", "createdAt", "updatedAt"]
+    },
+    "CustomToolSpec": {
+      "title": "Custom Tool Spec",
+      "description": "User-registered modular HTTPS webhook/API tool in RC Tool Registry.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "displayName": { "type": "string" },
+        "description": { "type": "string" },
+        "endpointUrl": { "type": "string" },
+        "httpMethod": { "type": "string", "enum": ["GET", "POST"] },
+        "inputSchemaJson": { "type": "string" },
+        "outputSchemaJson": { "type": "string" },
+        "permissionNote": { "type": "string" },
+        "requiresApproval": { "type": "boolean" },
+        "enabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "displayName", "description", "endpointUrl", "httpMethod", "inputSchemaJson", "outputSchemaJson", "permissionNote", "requiresApproval", "enabled", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User-scoped RC profile and language/voice preferences."
+    },
+    "/users/{userId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "User-scoped RC conversation history."
+    },
+    "/users/{userId}/memories/{memoryId}": {
+      "schema": { "$ref": "#/entities/PersonalMemory" },
+      "description": "User-scoped persistent personal memory records."
+    },
+    "/users/{userId}/plans/{planId}": {
+      "schema": { "$ref": "#/entities/TaskPlan" },
+      "description": "User-scoped autonomous task plans and step progress tracking."
+    },
+    "/users/{userId}/approvals/{approvalId}": {
+      "schema": { "$ref": "#/entities/ApprovalRequest" },
+      "description": "User-scoped explicit approval queue and audit history."
+    },
+    "/users/{userId}/events/{eventId}": {
+      "schema": { "$ref": "#/entities/CalendarEvent" },
+      "description": "User-scoped Today's Events schedule items."
+    },
+    "/users/{userId}/reminders/{reminderId}": {
+      "schema": { "$ref": "#/entities/ReminderItem" },
+      "description": "User-scoped personal reminders."
+    },
+    "/users/{userId}/execution_logs/{logId}": {
+      "schema": { "$ref": "#/entities/ExecutionLog" },
+      "description": "User-scoped live multi-agent execution logs."
+    },
+    "/users/{userId}/video_projects/{projectId}": {
+      "schema": { "$ref": "#/entities/VideoProject" },
+      "description": "User-scoped Video Automation Studio projects."
+    },
+    "/users/{userId}/research_reports/{reportId}": {
+      "schema": { "$ref": "#/entities/ResearchReport" },
+      "description": "User-scoped grounded research reports."
+    },
+    "/users/{userId}/code_projects/{projectId}": {
+      "schema": { "$ref": "#/entities/CodeProject" },
+      "description": "User-scoped Coding Agent software projects."
+    },
+    "/users/{userId}/custom_tools/{toolId}": {
+      "schema": { "$ref": "#/entities/CustomToolSpec" },
+      "description": "User-scoped dynamic Tool Registry integrations."
+    }
+  }
+}
